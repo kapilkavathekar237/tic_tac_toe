@@ -1,0 +1,24 @@
+const cells=[...document.querySelectorAll(".cell")],statusBox=document.getElementById("status"),difficulty=document.getElementById("difficulty");
+let board=Array(9).fill(""),turn="X",gameOver=false,history=[],round=1,stats={wins:0,draws:0,losses:0};
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const notes={easy:"A relaxed game with mostly random moves.",medium:"A balanced challenge with smart moves.",hard:"The computer uses optimal strategy."};
+function updateStats(){document.getElementById("wins").textContent=stats.wins;document.getElementById("draws").textContent=stats.draws;document.getElementById("losses").textContent=stats.losses}
+function setStatus(title,sub,symbol="✕"){statusBox.innerHTML=`<span class="turn-symbol">${symbol}</span><span><b>${title}</b><small>${sub}</small></span>`}
+function activePlayer(p){document.getElementById("youCard").classList.toggle("active",p==="X");document.getElementById("cpuCard").classList.toggle("active",p==="O")}
+function render(){cells.forEach((c,i)=>{c.textContent=board[i]==="X"?"✕":board[i]==="O"?"○":"";c.className="cell"+(board[i]?` ${board[i].toLowerCase()}`:"");c.disabled=gameOver||!!board[i]||turn==="O";c.setAttribute("aria-label",`${["Top","Middle","Bottom"][Math.floor(i/3)]} ${["left","middle","right"][i%3]} ${board[i]||"empty"}`)});document.getElementById("undo").disabled=history.length===0||gameOver}
+function winner(b){for(const line of wins)if(b[line[0]]&&b[line[0]]===b[line[1]]&&b[line[1]]===b[line[2]])return {player:b[line[0]],line};return null}
+function finish(){const result=winner(board);if(result){gameOver=true;result.line.forEach(i=>cells[i].classList.add("win"));if(result.player==="X"){stats.wins++;setStatus("You won!","Great strategy. Ready for another round?","✕")}else{stats.losses++;setStatus("Computer wins","Good try. Take another shot!","○")}updateStats();render();return true}if(board.every(Boolean)){gameOver=true;stats.draws++;updateStats();setStatus("It's a draw!","A close match. Play one more?","＝");render();return true}return false}
+function place(i,p){history.push({board:[...board],turn});board[i]=p;if(!finish()){turn=p==="X"?"O":"X";activePlayer(turn);setStatus(turn==="X"?"Your turn":"Computer is thinking…",turn==="X"?"Choose an empty square.":"Finding its next move.",turn==="X"?"✕":"○");render()}}
+function randomMove(){const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);return empty[Math.floor(Math.random()*empty.length)]}
+function findWinningMove(player){for(let i=0;i<9;i++)if(!board[i]){const test=[...board];test[i]=player;if(winner(test))return i}return null}
+function minimax(b,isMax){const w=winner(b);if(w)return w.player==="O"?10:-10;if(b.every(Boolean))return 0;let best=isMax?-Infinity:Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]="O";const score=minimax(b,false);b[i]="";best=isMax?Math.max(best,score):Math.min(best,score)}else{};return best}
+function hardMove(){let best=-Infinity,choice=null;for(let i=0;i<9;i++)if(!board[i]){board[i]="O";const score=minimax(board,false);board[i]="";if(score>best){best=score;choice=i}}return choice}
+function computerMove(){if(gameOver)return;let move;const level=difficulty.value;if(level==="easy")move=randomMove();else if(level==="medium"){move=findWinningMove("O");if(move===null)move=findWinningMove("X");if(move===null)move=Math.random()<.7? (board[4]?randomMove():4):randomMove()}else move=hardMove();place(move,"O")}
+cells.forEach(c=>c.addEventListener("click",()=>{const i=Number(c.dataset.index);if(gameOver||turn!=="X"||board[i])return;place(i,"X");if(!gameOver&&turn==="O"){setTimeout(computerMove,420)}}));
+function newGame(){board=Array(9).fill("");turn="X";gameOver=false;history=[];round++;document.getElementById("round").textContent=String(round).padStart(2,"0");activePlayer("X");setStatus("Your turn","Choose an empty square to begin.","✕");render()}
+document.getElementById("newGame").addEventListener("click",newGame);
+document.getElementById("undo").addEventListener("click",()=>{if(history.length===0||gameOver)return;const previous=history.pop();board=previous.board;turn=previous.turn;if(turn==="O"&&history.length) {const prior=history.pop();board=prior.board;turn=prior.turn}activePlayer("X");setStatus("Your turn","Last move undone. Make a new move.","✕");render()});
+difficulty.addEventListener("change",()=>document.getElementById("difficultyNote").textContent=notes[difficulty.value]);
+document.getElementById("resetStats").addEventListener("click",()=>{stats={wins:0,draws:0,losses:0};updateStats()});
+document.getElementById("themeToggle").addEventListener("click",()=>{document.body.classList.toggle("light");const light=document.body.classList.contains("light");document.getElementById("themeIcon").textContent=light?"☀":"☾";document.querySelector(".theme-label").textContent=light?"Light mode":"Dark mode";});
+render();

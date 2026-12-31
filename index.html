@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A responsive Tic-Tac-Toe game with difficulty levels and light/dark themes." />
+  <title>XO Arena — Tic-Tac-Toe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="XO Arena home"><span class="brand-mark">✕<i>○</i></span><span>XO<span class="brand-light">ARENA</span></span></a>
+      <button id="themeToggle" class="theme-toggle" aria-label="Switch theme" title="Switch light/dark theme"><span id="themeIcon">☾</span><span class="theme-label">Dark mode</span></button>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow"><span class="live-dot"></span> THE CLASSIC, REIMAGINED</div>
+      <h1>Make your <span>move.</span></h1>
+      <p class="hero-copy">A little strategy. A little luck. One winner.</p>
+    </section>
+
+    <section class="game-layout">
+      <aside class="side-panel">
+        <div class="panel-heading"><span class="section-kicker">GAME SETUP</span><span class="tiny-spark">✦</span></div>
+        <label class="field-label" for="difficulty">Difficulty level</label>
+        <div class="select-wrap"><select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><span>⌄</span></div>
+        <div class="difficulty-note" id="difficultyNote">A balanced challenge with smart moves.</div>
+        <div class="divider"></div>
+        <div class="mode-label">GAME MODE</div>
+        <div class="mode-card selected"><span class="mode-icon">♟</span><span><b>Player vs Computer</b><small>You are X · Computer is O</small></span><span class="check">✓</span></div>
+        <div class="divider"></div>
+        <div class="stats-title">YOUR SESSION</div>
+        <div class="stats-grid">
+          <div class="stat"><strong id="wins">0</strong><small>WINS</small></div>
+          <div class="stat"><strong id="draws">0</strong><small>DRAWS</small></div>
+          <div class="stat"><strong id="losses">0</strong><small>LOSSES</small></div>
+        </div>
+        <button id="resetStats" class="text-button">↻ Reset stats</button>
+      </aside>
+
+      <section class="board-panel">
+        <div class="board-top">
+          <div><span class="section-kicker">NOW PLAYING</span><h2>Classic Tic-Tac-Toe</h2></div>
+          <span class="round-pill">ROUND <b id="round">01</b></span>
+        </div>
+        <div class="turn-banner" id="status" aria-live="polite"><span class="turn-symbol">✕</span><span><b>Your turn</b><small>Choose an empty square to begin.</small></span></div>
+        <div class="board" id="board" role="group" aria-label="Tic-Tac-Toe board">
+          <button class="cell" data-index="0" aria-label="Top left"></button><button class="cell" data-index="1" aria-label="Top middle"></button><button class="cell" data-index="2" aria-label="Top right"></button>
+          <button class="cell" data-index="3" aria-label="Middle left"></button><button class="cell" data-index="4" aria-label="Center"></button><button class="cell" data-index="5" aria-label="Middle right"></button>
+          <button class="cell" data-index="6" aria-label="Bottom left"></button><button class="cell" data-index="7" aria-label="Bottom middle"></button><button class="cell" data-index="8" aria-label="Bottom right"></button>
+        </div>
+        <div class="players-row">
+          <div class="player active" id="youCard"><span class="player-token x-token">✕</span><span><b>You</b><small>PLAYER 1</small></span><span class="playing">PLAYING</span></div>
+          <div class="vs">VS</div>
+          <div class="player" id="cpuCard"><span class="player-token o-token">○</span><span><b>Computer</b><small>PLAYER 2</small></span></div>
+        </div>
+        <div class="actions"><button id="newGame" class="primary-btn">New game <span>↗</span></button><button id="undo" class="secondary-btn" disabled>↶ Undo move</button></div>
+      </section>
+    </section>
+    <footer><span>XO ARENA</span><span>Built for fun. Powered by strategy.</span><span>© 2026</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
